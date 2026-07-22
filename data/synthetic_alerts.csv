@@ -1,13 +1,13 @@
-alert_type,metric_value,service_name,severity_label,status,timestamp
-Database,98.5,auth-service,Critical,open,2026-07-22T11:25:23.861528
-Database,92.0,payment-service,High,open,2026-07-22T11:27:23.861528
-CPU,95.2,recommendation-service,High,open,2026-07-22T11:29:23.861528
-CPU,85.0,notification-service,Medium,open,2026-07-22T11:31:23.861528
-Memory,91.1,order-service,High,open,2026-07-22T11:33:23.861528
-Memory,78.4,inventory-service,Medium,open,2026-07-22T11:35:23.861528
-API,450.0,payment-service,Critical,open,2026-07-22T11:37:23.861528
-API,120.0,order-service,Medium,open,2026-07-22T11:39:23.861528
-Network,5.2,auth-service,High,open,2026-07-22T11:41:23.861528
-Network,0.8,recommendation-service,Low,open,2026-07-22T11:43:23.861528
-Disk,99.1,inventory-service,Critical,open,2026-07-22T11:45:23.861528
-Disk,72.3,notification-service,Low,open,2026-07-22T11:47:23.861528
+alert_type,metric_value,service_name,severity_label,status,timestamp,recent_deploy_commit,related_events
+Database,98.5,auth-service,Critical,open,2026-07-22T12:56:48.492577,a8f9c21,v2.14.0 Auth Schema Migration
+Database,92.0,payment-service,High,open,2026-07-22T12:58:48.492577,b3e109d,Stripe SDK v4 Upgrade
+CPU,95.2,recommendation-service,High,open,2026-07-22T13:00:48.492577,c72f10a,PyTorch Model Retrain Push
+CPU,85.0,notification-service,Medium,open,2026-07-22T13:02:48.492577,d91e84f,Email Batch Worker Scaling
+Memory,91.1,order-service,High,open,2026-07-22T13:04:48.492577,e05a31b,Order Queue Buffering Patch
+Memory,78.4,inventory-service,Medium,open,2026-07-22T13:06:48.492577,f12c98d,Cache Invalidation Update
+API,450.0,payment-service,Critical,open,2026-07-22T13:08:48.492577,b3e109d,Stripe SDK v4 Upgrade
+API,120.0,order-service,Medium,open,2026-07-22T13:10:48.492577,e05a31b,Order Queue Buffering Patch
+Network,5.2,auth-service,High,open,2026-07-22T13:12:48.492577,a8f9c21,v2.14.0 Auth Schema Migration
+Network,0.8,recommendation-service,Low,open,2026-07-22T13:14:48.492577,c72f10a,PyTorch Model Retrain Push
+Disk,99.1,inventory-service,Critical,open,2026-07-22T13:16:48.492577,f12c98d,Cache Invalidation Update
+Disk,72.3,notification-service,Low,open,2026-07-22T13:18:48.492577,d91e84f,Email Batch Worker Scaling
