@@ -1,7 +1,7 @@
 import os
 import csv
 from datetime import datetime
-from fastapi import FastAPI, Depends, HTTPException, WebSocket, WebSocketDisconnect, Query
+from fastapi import FastAPI, Depends, HTTPException, WebSocket, WebSocketDisconnect, Query, UploadFile, File, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -21,7 +21,7 @@ from app.services.scoring_engine import (
 )
 from app.services.llm_service import generate_llm_rationale
 from app.services.websocket_manager import manager
-
+from app.services.db_analyzer import parse_and_analyze_db_file, generate_sample_database_file
 app = FastAPI(title=settings.PROJECT_NAME)
 
 # CORS middleware to allow React frontend to connect
@@ -377,3 +377,75 @@ async def websocket_endpoint(websocket: WebSocket):
                 await websocket.send_text("pong")
     except WebSocketDisconnect:
         manager.disconnect(websocket)
+
+# ----------------- Database Analyzer Endpoints -----------------
+
+@app.post("/api/database/upload")
+async def analyze_database(file: UploadFile = File(...)):
+    content = await file.read()
+    results = parse_and_analyze_db_file(content, file.filename)
+    return results
+
+@app.get("/api/database/sample")
+def get_sample_database():
+    content = generate_sample_database_file()
+    return Response(content=content, media_type="application/octet-stream")
+
+@app.post("/api/database/ingest-parsed")
+async def ingest_parsed_records(payload: dict, db: Session = Depends(get_db)):
+    records = payload.get("records", [])
+    count = 0
+    for rec in records:
+        # Generate LLM rationale for each or skip? 
+        # For bulk ingest, let's just create them quickly without LLM blocking to keep it fast, or use a default.
+        # Parse timestamp string into datetime object for SQLAlchemy
+        raw_ts = rec.get("timestamp")
+        if isinstance(raw_ts, str) and raw_ts:
+            try:
+                parsed_ts = datetime.fromisoformat(raw_ts)
+            except (ValueError, TypeError):
+                try:
+                    parsed_ts = datetime.strptime(raw_ts, "%Y-%m-%d %H:%M:%S")
+                except (ValueError, TypeError):
+                    parsed_ts = datetime.utcnow()
+        else:
+            parsed_ts = datetime.utcnow()
+
+        new_alert = Alert(
+            alert_type=rec.get("alert_type"),
+            metric_value=rec.get("metric_value"),
+            service_name=rec.get("service_name"),
+            severity_label=rec.get("severity_label"),
+            timestamp=parsed_ts,
+            status="open"
+        )
+        db.add(new_alert)
+        db.commit()
+        db.refresh(new_alert)
+        
+        # We simulate a basic score
+        score_val = rec.get("predicted_composite_score", 50.0)
+        
+        priority = PriorityScore(
+            alert_id=new_alert.id,
+            impact_score=score_val * 0.4,
+            urgency_score=score_val * 0.4,
+            historical_weight=score_val * 0.2,
+            composite_score=score_val,
+            rank=0,
+            llm_reasoning=f"Bulk ingested from database file. Predicted risk: {rec.get('risk_level')}",
+            root_cause="Identified via historical database logs"
+        )
+        db.add(priority)
+        db.commit()
+        count += 1
+        
+    recalculate_rankings(db)
+    
+    # Broadcast refresh
+    await manager.broadcast({
+        "type": "BATCH_ADDED",
+        "count": count
+    })
+    
+    return {"message": f"Successfully ingested {count} records", "count": count}

@@ -1,0 +1,2 @@
+alert_type,metric_value,service_name,severity_label
+CPU,99.9,backend,Critical
