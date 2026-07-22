@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertCircle, Cpu, Database, Network, HardDrive, Activity, AlertTriangle,
   Clock, UserCheck, ExternalLink, CheckCircle2, ChevronDown, ChevronUp,
-  Wrench, ShieldAlert, FileText, GitCommit, Layers, Play
+  Wrench, ShieldAlert, FileText, GitCommit, Layers, Play, Eye, Check
 } from 'lucide-react';
 
 export default function AlertCard({
@@ -15,6 +15,7 @@ export default function AlertCard({
   onEscalate,
   onCreateTicket,
   onRemediate,
+  onUpdateStatus,
   teamMembers = ["Alice Chen", "Bob Kumar", "Carlos Diaz", "Diana Lee", "Ethan Park"],
   remediationOptions = {
     CPU: ["Restart pod", "Scale horizontally", "Kill top process"],
@@ -38,6 +39,18 @@ export default function AlertCard({
       case 'api': return <Activity className="w-4 h-4 text-blue-600" />;
       case 'network': return <Network className="w-4 h-4 text-amber-600" />;
       default: return <AlertTriangle className="w-4 h-4 text-rose-600" />;
+    }
+  };
+
+  const getIconBackground = (type) => {
+    switch (type?.toLowerCase()) {
+      case 'cpu': return 'bg-sky-50 border-sky-200';
+      case 'database': return 'bg-purple-50 border-purple-200';
+      case 'memory': return 'bg-indigo-50 border-indigo-200';
+      case 'disk': return 'bg-emerald-50 border-emerald-200';
+      case 'api': return 'bg-blue-50 border-blue-200';
+      case 'network': return 'bg-amber-50 border-amber-200';
+      default: return 'bg-rose-50 border-rose-200';
     }
   };
 
@@ -110,7 +123,7 @@ export default function AlertCard({
           )}
 
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/80">
+            <div className={`p-2 rounded-lg border ${getIconBackground(alert.alert_type)}`}>
               {getAlertIcon(alert.alert_type)}
             </div>
             <div>
@@ -156,6 +169,34 @@ export default function AlertCard({
       {/* Action Toolbar */}
       <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
+          {/* Quick Status Action Buttons: Acknowledge & Resolve */}
+          {alert.status === "open" && onUpdateStatus && (
+            <button
+              onClick={() => onUpdateStatus(alert.id, "acknowledged")}
+              className="text-xs font-mono bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-colors font-semibold shadow-sm"
+              title="Acknowledge alert"
+            >
+              <Eye className="w-3.5 h-3.5 text-amber-600" />
+              <span>Acknowledge</span>
+            </button>
+          )}
+
+          {alert.status !== "resolved" && onUpdateStatus ? (
+            <button
+              onClick={() => onUpdateStatus(alert.id, "resolved")}
+              className="text-xs font-mono bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-colors font-semibold shadow-sm"
+              title="Resolve alert"
+            >
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Resolve</span>
+            </button>
+          ) : (
+            <span className="text-xs font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1.5 font-bold">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Resolved</span>
+            </span>
+          )}
+
           {/* Assignee */}
           <div className="relative">
             <button

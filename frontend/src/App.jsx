@@ -200,6 +200,23 @@ export default function App() {
     }
   };
 
+  const handleStatusUpdate = async (alertId, newStatus) => {
+    try {
+      const res = await fetch(`${API_BASE}/alerts/${alertId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) {
+        showToast(`Alert #${alertId} marked as ${newStatus}`, "success");
+        fetchAlerts();
+        fetchAuxData();
+      }
+    } catch (err) {
+      console.error("Status update error:", err);
+    }
+  };
+
   const handleCreateTicket = async (alertId) => {
     try {
       const res = await fetch(`${API_BASE}/alerts/${alertId}/create-ticket`, {
@@ -625,6 +642,7 @@ export default function App() {
                         onEscalate={handleEscalate}
                         onCreateTicket={handleCreateTicket}
                         onRemediate={handleRemediate}
+                        onUpdateStatus={handleStatusUpdate}
                       />
                     ))
                   )}
