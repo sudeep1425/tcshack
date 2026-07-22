@@ -1,0 +1,13 @@
+alert_type,metric_value,service_name,severity_label,status,timestamp
+Database,98.5,auth-service,Critical,open,2026-07-22T11:25:23.861528
+Database,92.0,payment-service,High,open,2026-07-22T11:27:23.861528
+CPU,95.2,recommendation-service,High,open,2026-07-22T11:29:23.861528
+CPU,85.0,notification-service,Medium,open,2026-07-22T11:31:23.861528
+Memory,91.1,order-service,High,open,2026-07-22T11:33:23.861528
+Memory,78.4,inventory-service,Medium,open,2026-07-22T11:35:23.861528
+API,450.0,payment-service,Critical,open,2026-07-22T11:37:23.861528
+API,120.0,order-service,Medium,open,2026-07-22T11:39:23.861528
+Network,5.2,auth-service,High,open,2026-07-22T11:41:23.861528
+Network,0.8,recommendation-service,Low,open,2026-07-22T11:43:23.861528
+Disk,99.1,inventory-service,Critical,open,2026-07-22T11:45:23.861528
+Disk,72.3,notification-service,Low,open,2026-07-22T11:47:23.861528
